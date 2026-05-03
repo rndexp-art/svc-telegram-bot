@@ -1,0 +1,44 @@
+# telegram-bot compose fragment. Included by the gateway's
+# docker-compose.generated.yml when `telegram-bot` is enabled in
+# config/services.yml.
+#
+# No public port bindings: the container exposes :8004 on the project's
+# default docker network only. The auth container reaches it as
+# `telegram-bot:8004` for the link-code redemption API.
+
+services:
+  telegram-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rndexpart/telegram-bot:local
+    restart: unless-stopped
+    expose:
+      - "8004"
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      AUTH_INTERNAL_TOKEN: ${AUTH_INTERNAL_TOKEN}
+      AUTH_INTERNAL_BASE_URL: ${AUTH_INTERNAL_BASE_URL:-http://auth:8001}
+      NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
+      NEO4J_USER: ${NEO4J_USER}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      TELEGRAM_DB_PATH: /data/telegram.db
+      TELEGRAM_PROVIDER_NAME: ${TELEGRAM_PROVIDER_NAME:-telegram-bot}
+      TELEGRAM_LINK_BASE_URL: ${TELEGRAM_LINK_BASE_URL:-https://auth.rndexp.art}
+      TELEGRAM_WORKER_INTERVAL: ${TELEGRAM_WORKER_INTERVAL:-1}
+    volumes:
+      - telegram_data:/data
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8004/healthz', timeout=2).status==200 else sys.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  telegram_data:

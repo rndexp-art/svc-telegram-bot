@@ -1,0 +1,8 @@
+# telegram-bot has no public HTTP surface — it uses Telegram long-polling
+# for inbound traffic and exposes its FastAPI control plane only on the
+# docker network so the auth container can reach `/internal/...`.
+#
+# The gateway's render step requires this file to exist for every enabled
+# service, but emits whatever site blocks are below verbatim. We deliberately
+# leave this file empty (apart from this comment) so Caddy doesn't try to
+# provision a TLS cert for a hostname that has no DNS record.
