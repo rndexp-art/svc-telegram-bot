@@ -49,6 +49,7 @@ Relationships:
 | Edge | Direction | Created when |
 |---|---|---|
 | `(:source)-[:provider]->(:provider)` | once per source | First message in chat. |
+| `(:identity)-[:provider]->(:provider)` | once per identity | First message from sender. Identity = an account in some provider's system. |
 | `(:input:note)-[:author]->(:identity)` | every note | Always. |
 | `(:input:note)-[:source]->(:source)` | every note | Always. |
 | `(:identity)-[:agent]->(:agent)` | once per identity | Only when telegram identity is bound to an auth user. Re-merged on every message so late binding catches up automatically. |

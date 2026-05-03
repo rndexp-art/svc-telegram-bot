@@ -209,6 +209,7 @@ ON CREATE SET i.created_at = datetime(), i.kind = 'telegram_user'
 SET i.username   = CASE WHEN $author_username   <> '' THEN $author_username   ELSE i.username   END,
     i.first_name = CASE WHEN $author_first_name <> '' THEN $author_first_name ELSE i.first_name END,
     i.last_name  = CASE WHEN $author_last_name  <> '' THEN $author_last_name  ELSE i.last_name  END
+MERGE (i)-[:provider]->(p)
 
 WITH p, s, i
 FOREACH (_ IN CASE WHEN $auth_user_id IS NOT NULL THEN [1] ELSE [] END |
